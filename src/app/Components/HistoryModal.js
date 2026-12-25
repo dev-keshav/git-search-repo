@@ -5,6 +5,8 @@ import {
   ModalHeader,
   ModalOverlay,
   ModalBody,
+  ModalFooter,
+  useToast,
   VStack,
   Text,
   Flex,
@@ -17,6 +19,20 @@ import React, { useEffect, useState } from "react";
 
 const HistoryModal = ({ isOpen, onClose }) => {
   const [searchHistory, setSearchHistory] = useState([]);
+  const toast = useToast();
+
+  const clearHistory = () => {
+    try {
+      localStorage.removeItem("github-users");
+      setSearchHistory([]);
+    } catch {
+      toast({
+        title: "Could not clear search history",
+        status: "error",
+        isClosable: true,
+      });
+    }
+  };
 
   useEffect(() => {
     const users = JSON.parse(localStorage.getItem("github-users")) || [];
@@ -86,6 +102,13 @@ const HistoryModal = ({ isOpen, onClose }) => {
             ))}
           </VStack>
         </ModalBody>
+        {searchHistory.length > 0 && (
+          <ModalFooter>
+            <Button size="sm" colorScheme="red" onClick={clearHistory}>
+              Clear history
+            </Button>
+          </ModalFooter>
+        )}
       </ModalContent>
     </Modal>
   );
